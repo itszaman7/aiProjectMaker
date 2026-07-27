@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ converted_value }} {{ source_unit }} = {{ target_value }} {{ target_unit }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Unit Converter Results</h1>
+            <nav><a href="/">Back to Converter</a></nav>
+        </header>
+
+        <main>
+            <article class="result-card">
+                <h2>Conversion Result</h2>
+                
+                <div class="conversion-display">
+                    <p class="equation">{{ converted_value }} {{ source_unit }} = {{ target_value }} {{ target_unit }}</p>
+                    
+                    <dl>
+                        <dt>Source Value:</dt><dd>{{ converted_value }} {{ source_unit }}</dd>
+                        <dt>Target Value:</dt><dd>{{ target_value }} {{ target_unit }}</dd>
+                        <dt>Conversion Factor:</dt><dd>{{ conversion_factor|default('N/A') }}</dd>
+                    </dl>
+
+                    <div class="metadata">
+                        <p><strong>Timestamp:</strong> {{ timestamp }}</p>
+                        {% if category %}
+                        <p><em>Category:</em> {{ category }} | Source: {{ source_unit }} → Target: {{ target_unit }}</p>
+                        {% endif %}
+                    </div>
+
+                    <a href="/" class="btn">Convert Another Value</a>
+                </div>
+            </article>
+        </main>
+
+        <footer>
+            <p>&copy; Unit Converter | Flask CRUD Demo</p>
+        </footer>
+    </div>
+</body>
+</html>

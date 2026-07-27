@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Unit Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header><h1>🔢 Unit Converter</h1></header>
+
+        <form action="{{ url_for('convert') }}" method="get" class="converter-form">
+            <fieldset>
+                <legend>Select Units</legend>
+                
+                <div class="unit-selectors">
+                    <label for="from_unit"><strong>From:</strong></label>
+                    <select name="from" id="from_unit">
+                        {% for cat in categories %}
+                            <optgroup label="{{ cat.title() }}">
+                                {% for unit in units_by_category[cat] %}
+                                    <option value="{{ unit }}" {{ 'selected' if from_unit == unit else '' }}>{{ unit }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+
+                    <label for="to_unit"><strong>To:</strong></label>
+                    <select name="to" id="to_unit">
+                        {% for cat in categories %}
+                            <optgroup label="{{ cat.title() }}">
+                                {% for unit in units_by_category[cat] %}
+                                    <option value="{{ unit }}" {{ 'selected' if to_unit == unit else '' }}>{{ unit }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+
+                    <label for="value"><strong>Value:</strong></label>
+                    <input type="number" name="value" id="value" value="{{ value|default(1.0) }}" step="any">
+                </div>
+
+                <button type="submit">Convert</button>
+            </fieldset>
+        </form>
+
+        {% if from_unit and to_unit %}
+        <section class="result-section">
+            <h2><span style="color: #4CAF50;">✓</span> Conversion Result</h2>
+            <div class="conversion-display">
+                <p>{{ value }} {{ from_unit }}</p>
+                <p>=<strong>{{ "%.6f"|format(result) if result else 'Calculating...' }}</strong></p>
+                <p>{{ to_unit }}</p>
+            </div>
+        </section>
+        {% endif %}
+
+        <nav class="footer-nav">
+            <a href="{{ url_for('history') }}">📜 View History</a> | 
+            <span style="color: #808080;">Powered by Flask CRUD Architecture</span>
+        </nav>
+    </div>
+</body>
+</html>
+
+templates/result.html
+</think>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Conversion Result - Unit Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container result-container">
+        <header><h1>🔢 Conversion Results</h1></header>
+
+        {% if records %}
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>From Unit</th>
+                        <th>To Unit</th>
+                        <th>Input Value</th>
+                        <th>Result</th>
+                        <th>Timestamp</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ record[1] }}</td>
+                        <td>{{ record[2] }}</td>
+                        <td>{{ "%.6f"|format(record[3]) if record[3] else '-' }}</td>
+                        <td><strong>{{ "%.6f"|format(record[4]) if record[4] else 'N/A' }}</strong></td>
+                        <td>{{ record[5][:19] }}<span style="color: #808080;">{{ record[5][20:] }}</span></td>
+                        <td><a href="{{ url_for('index') }}">↩️ Back</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="empty-state" style="display: none;">
+                <p>No conversions recorded yet.</p>
+                <a href="{{ url_for('index') }}">Start converting!</a>
+            </div>
+        {% else %}
+            <div class="no-results">
+                <h2>No conversion history found</h2>
+                <p>Your first conversion will appear here.</p>
+                <a href="{{ url_for('index') }}" style="background: #4CAF50; color: white;">Go to Converter →</a>
+            </div>
+        {% endif %}
+
+        <nav class="footer-nav">
+            <a href="{{ url_for('index') }}">🏠 Main Page</a> | 
+            <span style="color: #808080; margin-left: 20px;">Total Conversions: {{ records|length if records else '0' }}</span>
+        </nav>
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds to show latest conversions
+        setInterval(() => { window.location.reload(); }, 30000);
+    </script>
+</body>
+</html>
